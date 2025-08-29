@@ -1,60 +1,50 @@
 <?php
 
-namespace Tests\Feature\Settings;
-
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
 
-class ProfileUpdateTest extends TestCase
-{
-    use RefreshDatabase;
+uses(\Illuminate\Foundation\Testing\RefreshDatabase::class);
 
-    public function test_profile_page_is_displayed()
-    {
-        $user = User::factory()->create();
+test('profile page is displayed', function () {
+    $user = User::factory()->create();
 
-        $response = $this
-            ->actingAs($user)
-            ->get('/settings/profile');
+    $response = $this
+        ->actingAs($user)
+        ->get('/settings/profile');
 
-        $response->assertOk();
-    }
+    $response->assertOk();
+});
 
-    public function test_profile_information_can_be_updated()
-    {
-        $user = User::factory()->create();
+test('profile information can be updated', function () {
+    $user = User::factory()->create();
 
-        $response = $this
-            ->actingAs($user)
-            ->patch('/settings/profile', [
-                'name' => 'Updated Name',
-            ]);
+    $response = $this
+        ->actingAs($user)
+        ->patch('/settings/profile', [
+            'name' => 'Updated Name',
+        ]);
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/settings/profile');
+    $response
+        ->assertSessionHasNoErrors()
+        ->assertRedirect('/settings/profile');
 
-        $user->refresh();
+    $user->refresh();
 
-        $this->assertSame('Updated Name', $user->name);
-    }
+    expect($user->name)->toBe('Updated Name');
+});
 
-    public function test_user_can_delete_their_account()
-    {
-        $user = User::factory()->create();
+test('user can delete their account', function () {
+    $user = User::factory()->create();
 
-        $response = $this
-            ->actingAs($user)
-            ->delete('/settings/profile', [
-                'password' => 'password',
-            ]);
+    $response = $this
+        ->actingAs($user)
+        ->delete('/settings/profile', [
+            'password' => 'password',
+        ]);
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/');
+    $response
+        ->assertSessionHasNoErrors()
+        ->assertRedirect('/');
 
-        $this->assertGuest();
-        $this->assertNull($user->fresh());
-    }
-}
+    $this->assertGuest();
+    expect($user->fresh())->toBeNull();
+});
